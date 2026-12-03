@@ -1,0 +1,63 @@
+"""Computer par asli kaam: mouse, keys, window focus."""
+import time
+
+import pyautogui
+import pygetwindow as gw
+
+MARGIN = 0.2
+SLIDE_WINDOWS = ("slide show", "slideshow", "powerpoint", "google slides", ".pdf")
+
+pyautogui.PAUSE = 0
+screen_w, screen_h = pyautogui.size()
+
+
+def _scale(value, size):
+    scaled = (value - MARGIN) / (1 - 2 * MARGIN)
+    return min(max(scaled, 0), 1) * (size - 3) + 1
+
+
+def to_screen(x, y):
+    """Camera ke point (0 se 1) ko screen ke pixel me badalta hai."""
+    return _scale(x, screen_w), _scale(y, screen_h)
+
+
+def move(x, y):
+    pyautogui.moveTo(x, y)
+
+
+def click(button):
+    pyautogui.click(button=button)
+
+
+def scroll(amount):
+    pyautogui.scroll(amount)
+
+
+def press(key):
+    pyautogui.press(key)
+
+
+def active_title():
+    return pyautogui.getActiveWindowTitle() or ""
+
+
+def focus_slideshow():
+    """Slideshow window ko saamne laata hai. Safal ho to True."""
+    active = active_title().lower()
+    if any(word in active for word in SLIDE_WINDOWS):
+        return True
+
+    windows = gw.getAllWindows()
+    for word in SLIDE_WINDOWS:  # pehle slideshow, phir baaki
+        for window in windows:
+            if word in window.title.lower():
+                try:
+                    window.activate()
+                except gw.PyGetWindowException as error:
+                    print("Window select nahi hui:", error)
+                    return False
+                time.sleep(0.2)
+                return True
+
+    print("Slideshow window nahi mili. Pehle presentation kholo.")
+    return False
