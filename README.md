@@ -2,15 +2,45 @@
 
 **Control your computer without touching it — using hand gestures and computer vision.**
 
-GestureX is a real-time hand gesture-based computer control system designed to provide a touchless and interactive way to operate a computer. It uses computer vision and hand tracking to recognize gestures and translate them into computer actions.
+GestureX is a real-time hand gesture-based computer control system that enables touchless interaction with a computer. Built using Python, OpenCV and MediaPipe, it detects hand movements and translates gestures into computer actions.
+
+The project combines mouse control, media control and presentation navigation into a unified gesture control system, supported by a React-based dashboard and a MySQL database.
 
 ## ✨ Key Features
 
-- **Mouse Control:** Control the computer cursor using hand movements and gestures.
-- **Media Control:** Interact with media functions through hand gestures.
-- **Presentation Control:** Navigate presentation slides using hand gestures.
-- **Real-Time Hand Tracking:** Track hand movements using MediaPipe.
-- **Touchless Interaction:** Perform computer operations without physically touching the mouse or keyboard.
+- **Unified Gesture Control:** Control mouse, media and presentations without switching between modes.
+- **Mouse Control:** Move the cursor, perform left and right clicks, and scroll using hand gestures.
+- **Media Control:** Adjust volume and control playback through gestures.
+- **Presentation Control:** Navigate slides using hand swipes when a presentation window is in the foreground.
+- **Real-Time Hand Tracking:** Detect and track hand landmarks using MediaPipe.
+- **Interactive Dashboard:** Monitor engine status, recognized gestures and event history.
+- **Database Integration:** Store gesture mappings, settings and system activity logs in MySQL.
+
+## 🖐️ Unified Gesture Controls
+
+| Hand Gesture | Action |
+|---|---|
+| Open Hand | Move Cursor |
+| Thumb + Index Finger Pinch | Left Click |
+| Thumb + Middle Finger Pinch | Right Click |
+| Index + Middle Fingers Together | Scroll |
+| Index Finger Only | Volume Up |
+| Index + Middle Fingers Apart (V Shape) | Volume Down |
+| Closed Fist (held for 0.5 seconds) | Play / Pause |
+| Open Hand Swipe Left | Next Slide |
+| Open Hand Swipe Right | Previous Slide |
+
+**Note:** Presentation swipe controls activate when a supported presentation window is in the foreground. Cursor movement is temporarily paused during slide navigation.
+
+## 🖥️ Dashboard Features
+
+- Start and Stop gesture control.
+- Live engine connection and running status.
+- Real-time recognized hand pose.
+- Slideshow status indicator.
+- Unified gesture mapping table.
+- Event history with timestamps.
+- Backend API integration.
 
 ## 🛠️ Technology Stack
 
@@ -21,6 +51,7 @@ GestureX is a real-time hand gesture-based computer control system designed to p
 - MediaPipe
 - PyAutoGUI
 - MySQL
+- Uvicorn
 
 **Frontend**
 - React.js
@@ -40,12 +71,14 @@ GestureX/
 │   │   ├── engine.py
 │   │   ├── modes.py
 │   │   ├── recognizer.py
-│   │   └── tracker.py
+│   │   ├── tracker.py
+│   │   └── unified.py
 │   │
 │   ├── api.py
 │   ├── database.py
 │   ├── main.py
-│   └── hand_landmarker.task
+│   ├── hand_landmarker.task
+│   └── requirements.txt
 │
 ├── frontend/
 │   ├── src/
@@ -56,38 +89,132 @@ GestureX/
 │   │
 │   ├── index.html
 │   ├── package.json
+│   ├── package-lock.json
 │   └── vite.config.js
 │
-└── .gitignore
+├── .gitignore
+└── README.md
 ```
 
-## ⚙️ Core Technologies
+## ⚙️ Installation & Setup
 
-| Technology | Purpose |
-|---|---|
-| Python | Backend development |
-| OpenCV | Computer vision |
-| MediaPipe | Hand tracking |
-| PyAutoGUI | Computer interaction |
-| FastAPI | Backend API |
-| MySQL | Database |
-| React.js | Frontend development |
-| Vite | Frontend development environment |
+### Prerequisites
 
-## 🚀 Installation & Setup
+- Python
+- Node.js and npm
+- MySQL Server
+- Webcam
 
-Setup instructions and environment configuration will be documented here.
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/arifansarii/GestureX.git
+cd GestureX
+```
+
+### 2. Set Up the Python Environment
+
+```bash
+cd backend
+python -m venv .venv
+```
+
+Activate the virtual environment on Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 3. Configure MySQL
+
+Make sure the MySQL Server is installed and running.
+
+Create a `.env` file inside the `backend` directory:
+
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+```
+
+Replace `your_mysql_password` with your MySQL password.
+
+The application automatically creates the `gesturex` database, required tables and default gesture mappings when the API starts.
+
+### 4. Start the Backend API
+
+From the `backend` directory:
+
+```bash
+uvicorn api:app --reload
+```
+
+The API will be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+### 5. Start the Frontend Dashboard
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open the local Vite URL displayed in the terminal, usually:
+
+```text
+http://localhost:5173
+```
+
+## 🚀 Running GestureX
+
+1. Start the MySQL Server.
+2. Start the backend API.
+3. Start the React dashboard.
+4. Open the dashboard in your browser.
+5. Click **Start** to activate gesture control.
+6. Use the supported hand gestures to interact with your computer.
+7. Click **Stop** to deactivate the engine.
+
+### Standalone Mode
+
+GestureX can also run its camera engine without the dashboard or API:
+
+```bash
+cd backend
+python main.py
+```
+
+Press `q` in the camera window to exit.
 
 ## 📸 Screenshots & Demo
 
-Screenshots and a demonstration of GestureX will be added soon.
+Screenshots and a demonstration video/GIF will be added here.
 
 ## 🔮 Future Improvements
 
-- Improve gesture recognition and responsiveness.
-- Enhance real-time tracking performance.
-- Expand gesture-based computer interaction.
-- Improve frontend user experience.
+- Gesture history enhancements.
+- User-configurable gesture sensitivity.
+- Improved gesture recognition and responsiveness.
+- Additional gesture-based computer interactions.
 
 ## 👨‍💻 Author
 
