@@ -220,7 +220,7 @@ Screenshots and a demonstration video/GIF will be added here.
 
 **Arif Ansari**
 
-Computer Science Engineering Student | AI & ML
+Computer Science & Engineering (AI & ML)
 
 - GitHub: [@arifansarii](https://github.com/arifansarii)
 - Project Repository: [GestureX](https://github.com/arifansarii/GestureX)
