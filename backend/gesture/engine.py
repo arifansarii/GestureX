@@ -8,13 +8,14 @@ from .modes import HANDLERS
 from .recognizer import get_pose
 from .tracker import HandTracker
 
-TITLE = "Nexora - GestureX (q = band)"
-MODE_KEYS = {ord("1"): "MOUSE", ord("2"): "MEDIA", ord("3"): "PRESENTATION"}
+TITLE = "Nexora - GestureX (1 = unified, 2 = naye features, q = band)"
+# camera window ki keys: 1 = roz ka unified mode, 2 = naye features (brightness...)
+MODE_KEYS = {ord("1"): "UNIFIED", ord("2"): "MEDIA"}
 
 
 class Engine:
     def __init__(self):
-        self.mode = "MOUSE"
+        self.mode = "UNIFIED"
         self.pose = "NO HAND"
         self.running = False
         self.error = None
@@ -32,7 +33,8 @@ class Engine:
 
     def status(self):
         return {"running": self.running, "mode": self.mode,
-                "pose": self.pose, "error": self.error}
+                "pose": self.pose, "error": self.error,
+                "slideshow": bool(getattr(self._handler, "slides", False))}
 
     def start(self):
         """Engine ko background me chalata hai (FastAPI ke liye)."""
@@ -99,13 +101,18 @@ class Engine:
             pts = [(p.x * w, p.y * h) for p in hand]
             pose = get_pose(pts)
             self._handler.update(hand, pts, pose)
+            # UNIFIED aur MEDIA (brightness) apna pose khud batate hain, wahi dikhao
+            pose = getattr(self._handler, "stable", None) or pose
             for x, y in pts:
                 cv2.circle(frame, (int(x), int(y)), 5, (0, 255, 0), -1)
+        elif self.mode == "UNIFIED":
+            self._handler.reset_hand()  # haath hata to state reset
         elif self.mode != "PRESENTATION":
             self._handler = HANDLERS[self.mode]()  # haath hata to state reset
 
         self.pose = pose
-        cv2.putText(frame, f"{self.mode} | {pose}", (10, 35),
+        tag = " [SLIDESHOW]" if getattr(self._handler, "slides", False) else ""
+        cv2.putText(frame, f"{self.mode}{tag} | {pose}", (10, 35),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2)
         cv2.imshow(TITLE, frame)
 

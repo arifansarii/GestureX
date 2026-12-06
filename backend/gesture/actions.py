@@ -1,8 +1,14 @@
-"""Computer par asli kaam: mouse, keys, window focus."""
+"""Computer par asli kaam: mouse, keys, window focus, brightness."""
+import threading
 import time
 
 import pyautogui
 import pygetwindow as gw
+
+try:
+    import screen_brightness_control as sbc
+except ImportError:  # pip install screen_brightness_control
+    sbc = None
 
 MARGIN = 0.2
 SLIDE_WINDOWS = ("slide show", "slideshow", "powerpoint", "google slides", ".pdf")
@@ -61,3 +67,62 @@ def focus_slideshow():
 
     print("Slideshow window nahi mili. Pehle presentation kholo.")
     return False
+
+
+# ---------------- brightness ----------------
+_warned = set()
+
+
+def _warn(key, text):
+    """Har tarah ka warning sirf ek baar chhapta hai, taaki terminal na bhare."""
+    if key not in _warned:
+        _warned.add(key)
+        print(text)
+
+
+def get_brightness():
+    """Pehli screen ki brightness (0 se 100). Na mile to None."""
+    if sbc is None:
+        _warn("missing", "Brightness ke liye: pip install screen_brightness_control")
+        return None
+    try:
+        value = sbc.get_brightness()
+        return int(value[0] if isinstance(value, (list, tuple)) else value)
+    except Exception as error:  # DDC/CI na ho, ya desktop monitor
+        _warn("get", f"Brightness padh nahi paye: {error}")
+        return None
+
+
+# set_brightness slow ho sakta hai (monitor se baat karta hai), isliye alag thread me
+# chalta hai aur camera loop nahi ruka. Sirf sabse naya value lagta hai.
+_cond = threading.Condition()
+_target = None
+_worker = None
+
+
+def _apply_loop():
+    global _target
+    while True:
+        with _cond:
+            while _target is None:
+                _cond.wait()
+            value, _target = _target, None
+        try:
+            sbc.set_brightness(value)
+        except Exception as error:
+            _warn("set", f"Brightness set nahi hui: {error}")
+
+
+def set_brightness(percent):
+    """Brightness (0 se 100) background me lagata hai. Chalu ho sake to True."""
+    global _target, _worker
+    if sbc is None:
+        _warn("missing", "Brightness ke liye: pip install screen_brightness_control")
+        return False
+    with _cond:
+        if _worker is None:
+            _worker = threading.Thread(target=_apply_loop, daemon=True)
+            _worker.start()
+        _target = max(0, min(100, int(percent)))
+        _cond.notify()
+    return True

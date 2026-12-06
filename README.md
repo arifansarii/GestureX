@@ -4,7 +4,7 @@
 
 GestureX is a real-time hand gesture-based computer control system that enables touchless interaction with a computer. Built using Python, OpenCV and MediaPipe, it detects hand movements and translates gestures into computer actions.
 
-The project combines mouse control, media control and presentation navigation into a unified gesture control system, supported by a React-based dashboard and a MySQL database.
+The project combines mouse control, media control, presentation navigation and additional gesture-based computer interactions into a unified gesture control system, supported by a React-based dashboard and a MySQL database.
 
 ## ✨ Key Features
 
@@ -12,6 +12,8 @@ The project combines mouse control, media control and presentation navigation in
 - **Mouse Control:** Move the cursor, perform left and right clicks, and scroll using hand gestures.
 - **Media Control:** Adjust volume and control playback through gestures.
 - **Presentation Control:** Navigate slides using hand swipes when a presentation window is in the foreground.
+- **Brightness Control:** Adjust screen brightness by moving an open palm closer to or farther from the camera.
+- **Mode-Based Interaction:** Switch between unified controls and additional gesture-based features.
 - **Real-Time Hand Tracking:** Detect and track hand landmarks using MediaPipe.
 - **Interactive Dashboard:** Monitor engine status, recognized gestures and event history.
 - **Database Integration:** Store gesture mappings, settings and system activity logs in MySQL.
@@ -32,6 +34,32 @@ The project combines mouse control, media control and presentation navigation in
 
 **Note:** Presentation swipe controls activate when a supported presentation window is in the foreground. Cursor movement is temporarily paused during slide navigation.
 
+## 💡 Additional Gesture Controls (Mode 2)
+
+Mode 2 introduces additional gesture-based computer interactions.
+
+| Hand Gesture | Action |
+|---|---|
+| Open Palm Closer to Camera | Increase Brightness |
+| Open Palm Farther from Camera | Decrease Brightness |
+| Closed Fist | Play / Pause |
+
+**Brightness Control Highlights:**
+- Adjusts brightness according to the apparent size of the tracked palm.
+- Maintains smooth brightness transitions without sudden jumps.
+- Includes a minimum brightness limit of 5%.
+- Uses background processing to keep camera interaction responsive.
+
+**Note:** Brightness adjustment depends on compatible monitor hardware and DDC/CI support.
+
+## ⌨️ Camera Window Keyboard Shortcuts
+
+| Key | Action |
+|---|---|
+| `1` | Switch to Unified Mode |
+| `2` | Switch to Additional Features Mode |
+| `q` | Exit Gesture Control |
+
 ## 🖥️ Dashboard Features
 
 - Start and Stop gesture control.
@@ -41,6 +69,7 @@ The project combines mouse control, media control and presentation navigation in
 - Unified gesture mapping table.
 - Event history with timestamps.
 - Backend API integration.
+- Live brightness percentage indicator.
 
 ## 🛠️ Technology Stack
 
@@ -211,6 +240,8 @@ Screenshots and a demonstration video/GIF will be added here.
 
 ## 🔮 Future Improvements
 
+- Two-hand gesture-based zoom control.
+- Virtual keyboard for touchless typing.
 - Gesture history enhancements.
 - User-configurable gesture sensitivity.
 - Improved gesture recognition and responsiveness.
