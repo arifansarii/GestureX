@@ -4,22 +4,24 @@
 
 GestureX is a real-time hand gesture-based computer control system that enables touchless interaction with a computer. Built using Python, OpenCV and MediaPipe, it detects hand movements and translates gestures into computer actions.
 
-The project combines mouse control, media control, presentation navigation, brightness adjustment and two-hand zoom into a unified gesture control system, supported by a React-based dashboard and a MySQL database.
+The project integrates mouse control, media control, presentation navigation, brightness adjustment and two-hand zoom into a unified gesture control system. It also features a React-based dashboard for system interaction and a MySQL database for managing gesture mappings, settings and activity logs.
 
 ## ✨ Key Features
 
-- **Unified Gesture Control:** Control mouse, media and presentations without switching between modes.
+- **Unified Gesture Control:** Control mouse, media and presentations through a single gesture control system.
 - **Mouse Control:** Move the cursor, perform left and right clicks, and scroll using hand gestures.
-- **Two-Hand Zoom:** Perform zoom interactions using coordinated two-hand gestures.
+- **Two-Hand Zoom:** Zoom in by moving both hands apart and zoom out by bringing their fingertips closer together.
 - **Media Control:** Adjust volume and control playback through gestures.
-- **Presentation Control:** Navigate slides using hand swipes when a presentation window is in the foreground.
+- **Presentation Control:** Navigate slides using hand swipes when a supported presentation window is in the foreground.
 - **Brightness Control:** Adjust screen brightness by moving an open palm closer to or farther from the camera.
-- **Mode-Based Interaction:** Switch between unified controls and additional gesture-based features.
+- **Mode-Based Interaction:** Switch between unified gesture controls and additional gesture-based features.
 - **Real-Time Hand Tracking:** Detect and track hand landmarks using MediaPipe.
 - **Interactive Dashboard:** Monitor engine status, recognized gestures and event history.
 - **Database Integration:** Store gesture mappings, settings and system activity logs in MySQL.
 
 ## 🖐️ Unified Gesture Controls
+
+The Unified Mode combines multiple computer interactions into one gesture-based control system.
 
 | Hand Gesture | Action |
 |---|---|
@@ -32,13 +34,28 @@ The project combines mouse control, media control, presentation navigation, brig
 | Closed Fist (held for 0.5 seconds) | Play / Pause |
 | Open Hand Swipe Left | Next Slide |
 | Open Hand Swipe Right | Previous Slide |
-| Coordinated Two-Hand Gesture | Zoom Control |
+
+### 🤲 Two-Hand Zoom Control
+
+GestureX supports zoom control using coordinated movements of both hands.
+
+| Hand Gesture | Action |
+|---|---|
+| Bring the Fingertips of Both Hands Together, Then Move Hands Apart | Zoom In |
+| Move the Fingertips of Both Hands Closer Together | Zoom Out |
+
+**How It Works:**
+
+- Bring the fingertips of both hands together in front of the camera.
+- Gradually move both hands away from each other to zoom in.
+- Bring both hands closer together to zoom out.
+- Zoom levels respond to the changing distance between both hands.
 
 **Note:** Presentation swipe controls activate when a supported presentation window is in the foreground. Cursor movement is temporarily paused during slide navigation.
 
 ## 💡 Additional Gesture Controls (Mode 2)
 
-Mode 2 introduces additional gesture-based computer interactions.
+Mode 2 introduces additional gesture-based computer interactions, including brightness adjustment.
 
 | Hand Gesture | Action |
 |---|---|
@@ -46,7 +63,7 @@ Mode 2 introduces additional gesture-based computer interactions.
 | Open Palm Farther from Camera | Decrease Brightness |
 | Closed Fist | Play / Pause |
 
-**Brightness Control Highlights:**
+### Brightness Control Highlights
 
 - Adjusts brightness according to the apparent size of the tracked palm.
 - Maintains smooth brightness transitions without sudden jumps.
@@ -133,6 +150,8 @@ GestureX/
 
 ### Prerequisites
 
+Make sure the following are installed on your system:
+
 - Python
 - Node.js and npm
 - MySQL Server
@@ -147,8 +166,15 @@ cd GestureX
 
 ### 2. Set Up the Python Environment
 
+Navigate to the backend directory:
+
 ```bash
 cd backend
+```
+
+Create a virtual environment:
+
+```bash
 python -m venv .venv
 ```
 
@@ -158,7 +184,7 @@ Activate the virtual environment on Windows:
 .venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+Install the required dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -177,13 +203,13 @@ DB_USER=root
 DB_PASSWORD=your_mysql_password
 ```
 
-Replace `your_mysql_password` with your MySQL password.
+Replace `your_mysql_password` with your actual MySQL password.
 
 The application automatically creates the `gesturex` database, required tables and default gesture mappings when the API starts.
 
 ### 4. Start the Backend API
 
-From the `backend` directory:
+From the `backend` directory, run:
 
 ```bash
 uvicorn api:app --reload
@@ -203,11 +229,21 @@ http://127.0.0.1:8000/docs
 
 ### 5. Start the Frontend Dashboard
 
-Open another terminal:
+Open another terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
@@ -219,6 +255,8 @@ http://localhost:5173
 
 ## 🚀 Running GestureX
 
+Follow these steps to run the complete application:
+
 1. Start the MySQL Server.
 2. Start the backend API.
 3. Start the React dashboard.
@@ -229,10 +267,17 @@ http://localhost:5173
 
 ### Standalone Mode
 
-GestureX can also run its camera engine without the dashboard or API:
+GestureX can also run its camera engine without the dashboard or API.
+
+Navigate to the backend directory:
 
 ```bash
 cd backend
+```
+
+Run:
+
+```bash
 python main.py
 ```
 
@@ -240,7 +285,7 @@ Press `q` in the camera window to exit.
 
 ## 📸 Screenshots & Demo
 
-Screenshots and a demonstration video/GIF will be added here.
+Screenshots and a demonstration video/GIF will be added here to showcase GestureX's interface and real-time gesture control capabilities.
 
 ## 🔮 Future Improvements
 
@@ -256,8 +301,8 @@ Screenshots and a demonstration video/GIF will be added here.
 
 Computer Science & Engineering (AI & ML)
 
-- GitHub: [@arifansarii](https://github.com/arifansarii)
-- Project Repository: [GestureX](https://github.com/arifansarii/GestureX)
+- **GitHub:** [@arifansarii](https://github.com/arifansarii)
+- **Project Repository:** [GestureX](https://github.com/arifansarii/GestureX)
 
 ---
 
