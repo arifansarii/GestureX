@@ -61,7 +61,7 @@ def safe_log(event, detail=None):
 
 
 class ModeIn(BaseModel):
-    mode: Literal["MOUSE", "MEDIA", "PRESENTATION"]
+    mode: Literal["UNIFIED", "MOUSE", "MEDIA", "PRESENTATION"]
 
 
 class SettingIn(BaseModel):

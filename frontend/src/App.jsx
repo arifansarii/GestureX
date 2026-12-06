@@ -1,7 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api.js";
 
-const MODES = ["MOUSE", "MEDIA", "PRESENTATION"];
+// Engine ka pose aaram se padhne wale naam me
+const POSE_LABELS = {
+  OPEN: "Khula haath (cursor)",
+  PINCH_L: "Left click",
+  PINCH_R: "Right click",
+  SCROLL: "Scroll",
+  VOLUME_UP: "Volume up",
+  VOLUME_DOWN: "Volume down",
+  FIST: "Mutthi (play/pause)",
+  OTHER: "-",
+  "NO HAND": "Haath nahi dikha",
+};
 
 export default function App() {
   const [status, setStatus] = useState(null);
@@ -56,6 +67,11 @@ export default function App() {
     setBusy(true);
     setError("");
     try {
+      // mode selector nahi hai, isliye Start se pehle hamesha UNIFIED pakka karo
+      // (keyboard 1/2/3 se mode badla ho tab bhi)
+      if (path === "/start" && status?.mode !== "UNIFIED") {
+        await api("/mode", { method: "POST", body: { mode: "UNIFIED" } });
+      }
       setStatus(await api(path, { method: "POST", body }));
     } catch (e) {
       setError(e.message);
@@ -87,32 +103,30 @@ export default function App() {
         >
           {busy ? "Ruko..." : running ? "Stop" : "Start"}
         </button>
-        <div className="modes">
-          {MODES.map((mode) => (
-            <button
-              key={mode}
-              className={status?.mode === mode ? "selected" : ""}
-              disabled={!online || busy}
-              onClick={() => send("/mode", { mode })}
-            >
-              {mode}
-            </button>
-          ))}
-        </div>
         <p>
-          Abhi ka pose: <strong>{running ? status.pose : "-"}</strong>
+          Abhi ka pose:{" "}
+          <strong>{running ? POSE_LABELS[status.pose] ?? status.pose : "-"}</strong>
+          {running && status.slideshow && (
+            <>
+              {" "}
+              <span className="badge on">Slideshow</span>
+            </>
+          )}
         </p>
+        {running && status.slideshow && (
+          <p>Presentation saamne hai: khula haath left/right ghumao to slide badlegi (cursor freeze).</p>
+        )}
       </section>
 
       <section>
-        <h2>Gestures ({status?.mode ?? "-"})</h2>
+        <h2>Gestures</h2>
         <table>
           <thead>
             <tr><th>Gesture</th><th>Action</th></tr>
           </thead>
           <tbody>
             {mappings
-              .filter((m) => m.mode === status?.mode)
+              .filter((m) => m.mode === "UNIFIED")
               .map((m) => (
                 <tr key={m.id}><td>{m.gesture}</td><td>{m.action}</td></tr>
               ))}

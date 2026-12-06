@@ -37,6 +37,17 @@ TABLES = (
 )
 
 DEFAULT_MAPPINGS = (
+    # UNIFIED: teeno modes ek saath (default)
+    ("UNIFIED", "Khula haath", "move"),
+    ("UNIFIED", "Angutha + index", "left click"),
+    ("UNIFIED", "Angutha + beech wali", "right click"),
+    ("UNIFIED", "Index + beech wali chipki", "scroll"),
+    ("UNIFIED", "Ek ungli", "volume up"),
+    ("UNIFIED", "Index + beech wali alag (V)", "volume down"),
+    ("UNIFIED", "Mutthi", "play/pause"),
+    ("UNIFIED", "Left swipe", "next slide"),
+    ("UNIFIED", "Right swipe", "previous slide"),
+    # purane alag modes
     ("MOUSE", "Khula haath", "move"),
     ("MOUSE", "Angutha + index", "left click"),
     ("MOUSE", "Angutha + beech wali", "right click"),

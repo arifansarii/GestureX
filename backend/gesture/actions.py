@@ -43,6 +43,18 @@ def press(key):
     pyautogui.press(key)
 
 
+def zoom(steps):
+    """Ctrl + scroll. steps > 0 zoom in, steps < 0 zoom out (1 step = 1 mouse-wheel notch).
+
+    Zoom us window par hota hai jis par mouse cursor khada ho.
+    """
+    pyautogui.keyDown("ctrl")
+    try:
+        pyautogui.scroll(120 * steps)
+    finally:
+        pyautogui.keyUp("ctrl")  # scroll fail ho tab bhi Ctrl na atke
+
+
 def active_title():
     return pyautogui.getActiveWindowTitle() or ""
 

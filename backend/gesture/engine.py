@@ -93,12 +93,24 @@ class Engine:
         if frame is None:
             return False
 
-        hand = tracker.detect(frame)
+        # mode 2 (MEDIA) me zoom ke liye do haath, baaki modes me pehle jaisa ek haath
+        tracker.set_num_hands(2 if self.mode == "MEDIA" else 1)
+        hands = tracker.detect_all(frame)
+        hand = hands[0] if hands else None
         h, w = frame.shape[:2]
         pose = "NO HAND"
 
-        if hand:
-            pts = [(p.x * w, p.y * h) for p in hand]
+        def to_pixels(landmarks):
+            return [(p.x * w, p.y * h) for p in landmarks]
+
+        if len(hands) >= 2 and hasattr(self._handler, "update_two") \
+                and self._handler.update_two(hands[:2], [to_pixels(x) for x in hands[:2]]):
+            pose = self._handler.stable or "ZOOM"   # dono haath zoom me
+            for landmarks in hands[:2]:
+                for x, y in to_pixels(landmarks):
+                    cv2.circle(frame, (int(x), int(y)), 5, (0, 255, 0), -1)
+        elif hand:
+            pts = to_pixels(hand)
             pose = get_pose(pts)
             self._handler.update(hand, pts, pose)
             # UNIFIED aur MEDIA (brightness) apna pose khud batate hain, wahi dikhao
@@ -107,6 +119,8 @@ class Engine:
                 cv2.circle(frame, (int(x), int(y)), 5, (0, 255, 0), -1)
         elif self.mode == "UNIFIED":
             self._handler.reset_hand()  # haath hata to state reset
+        elif self.mode == "MEDIA":
+            self._handler.lost()  # thodi der flicker maaf, phir state reset
         elif self.mode != "PRESENTATION":
             self._handler = HANDLERS[self.mode]()  # haath hata to state reset
 
