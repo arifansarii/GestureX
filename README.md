@@ -4,12 +4,13 @@
 
 GestureX is a real-time hand gesture-based computer control system that enables touchless interaction with a computer. Built using Python, OpenCV and MediaPipe, it detects hand movements and translates gestures into computer actions.
 
-The project combines mouse control, media control, presentation navigation and additional gesture-based computer interactions into a unified gesture control system, supported by a React-based dashboard and a MySQL database.
+The project combines mouse control, media control, presentation navigation, brightness adjustment and two-hand zoom into a unified gesture control system, supported by a React-based dashboard and a MySQL database.
 
 ## ✨ Key Features
 
 - **Unified Gesture Control:** Control mouse, media and presentations without switching between modes.
 - **Mouse Control:** Move the cursor, perform left and right clicks, and scroll using hand gestures.
+- **Two-Hand Zoom:** Perform zoom interactions using coordinated two-hand gestures.
 - **Media Control:** Adjust volume and control playback through gestures.
 - **Presentation Control:** Navigate slides using hand swipes when a presentation window is in the foreground.
 - **Brightness Control:** Adjust screen brightness by moving an open palm closer to or farther from the camera.
@@ -31,6 +32,7 @@ The project combines mouse control, media control, presentation navigation and a
 | Closed Fist (held for 0.5 seconds) | Play / Pause |
 | Open Hand Swipe Left | Next Slide |
 | Open Hand Swipe Right | Previous Slide |
+| Coordinated Two-Hand Gesture | Zoom Control |
 
 **Note:** Presentation swipe controls activate when a supported presentation window is in the foreground. Cursor movement is temporarily paused during slide navigation.
 
@@ -45,6 +47,7 @@ Mode 2 introduces additional gesture-based computer interactions.
 | Closed Fist | Play / Pause |
 
 **Brightness Control Highlights:**
+
 - Adjusts brightness according to the apparent size of the tracked palm.
 - Maintains smooth brightness transitions without sudden jumps.
 - Includes a minimum brightness limit of 5%.
@@ -106,6 +109,7 @@ GestureX/
 │   ├── api.py
 │   ├── database.py
 │   ├── main.py
+│   ├── mouse_unified.py
 │   ├── hand_landmarker.task
 │   └── requirements.txt
 │
@@ -240,7 +244,6 @@ Screenshots and a demonstration video/GIF will be added here.
 
 ## 🔮 Future Improvements
 
-- Two-hand gesture-based zoom control.
 - Virtual keyboard for touchless typing.
 - Gesture history enhancements.
 - User-configurable gesture sensitivity.
