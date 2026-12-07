@@ -4,7 +4,7 @@
 
 GestureX is a real-time hand gesture-based computer control system that enables touchless interaction with a computer. Built using Python, OpenCV and MediaPipe, it detects hand movements and translates them into computer actions.
 
-The project brings together mouse control, media control, presentation navigation, brightness adjustment and two-hand zoom in a unified gesture control system. It also features a React-based dashboard for system interaction and a MySQL database for managing gesture mappings, settings and activity logs.
+The project brings together mouse control, media control, presentation navigation, brightness adjustment, two-hand zoom and virtual keyboard typing in a unified gesture control system. It also features a React-based dashboard for system interaction and a MySQL database for managing gesture mappings, settings and activity logs.
 
 ## ✨ Key Features
 
@@ -14,6 +14,7 @@ The project brings together mouse control, media control, presentation navigatio
 - **Media Control:** Adjust volume and control media playback through gestures.
 - **Presentation Control:** Navigate slides using hand swipes when a supported presentation window is in the foreground.
 - **Brightness Control:** Adjust screen brightness by moving an open palm closer to or farther from the camera.
+- **Virtual Keyboard:** Type without a physical keyboard using index finger positioning and pinch gestures (Mode 3).
 - **Mode-Based Interaction:** Switch between unified gesture controls and additional gesture-based features.
 - **Real-Time Hand Tracking:** Detect and track hand landmarks using MediaPipe.
 - **Interactive Dashboard:** Monitor engine status, recognized gestures and activity history.
@@ -74,12 +75,55 @@ GestureX supports zoom control through coordinated movements of both hands.
 
 **Note:** Brightness adjustment depends on compatible monitor hardware and DDC/CI support.
 
+## ⌨️ Virtual Keyboard (Mode 3)
+
+GestureX introduces a virtual QWERTY keyboard that allows users to type without touching a physical keyboard.
+
+The keyboard appears directly in the camera window. Users can move their index finger through an active selection zone to navigate the keys and use a pinch gesture to press them.
+
+### Keyboard Gesture Controls
+
+| Hand Gesture | Action |
+|---|---|
+| Index Finger Movement | Move Keyboard Pointer |
+| Thumb + Index Finger Pinch | Press Selected Key |
+
+### Keyboard Features
+
+- **QWERTY Layout:** Includes a number row, three letter rows and a bottom row of functional keys.
+- **Key Highlighting:** The currently selected key is highlighted in yellow.
+- **Touchless Typing:** Select and press keys using hand gestures.
+- **Shift:** Enables uppercase input for the next character.
+- **Caps Lock:** Toggles uppercase input until disabled.
+- **Space:** Inserts a space between words.
+- **Backspace:** Deletes the previous character.
+- **Enter:** Executes the Enter key action in the focused application.
+
+### How It Works
+
+1. The index fingertip is tracked using MediaPipe hand landmarks.
+2. An active selection zone maps finger movement to the virtual keyboard.
+3. The key under the pointer is highlighted in yellow.
+4. Pinching the thumb and index finger presses the selected key.
+5. The selected character is typed into the currently focused application, such as Notepad or a browser.
+
+### Interaction & Accuracy
+
+- Smooth pointer movement reduces unwanted cursor movement.
+- Pointer movement temporarily freezes during a pinch to prevent incorrect key selection.
+- A 0.35-second cooldown prevents multiple inputs from a single pinch.
+- Shift works for one character, while Caps Lock remains active until toggled again.
+- Other gesture controls remain disabled while Mode 3 is active.
+
+**Note:** Select the desired application and ensure its input field is focused before starting virtual typing.
+
 ## ⌨️ Camera Window Keyboard Shortcuts
 
 | Key | Action |
 |---|---|
 | `1` | Switch to Unified Mode |
 | `2` | Switch to Additional Features Mode |
+| `3` | Switch to Virtual Keyboard Mode |
 | `q` | Exit Gesture Control |
 
 ## 🖥️ Dashboard Features
@@ -122,6 +166,7 @@ GestureX/
 │   │   ├── actions.py
 │   │   ├── camera.py
 │   │   ├── engine.py
+│   │   ├── keyboard.py
 │   │   ├── modes.py
 │   │   ├── recognizer.py
 │   │   ├── tracker.py
@@ -293,7 +338,6 @@ Screenshots and a demonstration video/GIF will be added here to showcase Gesture
 
 ## 🔮 Future Improvements
 
-- Virtual keyboard for touchless typing.
 - Enhanced gesture history and activity tracking.
 - User-configurable gesture sensitivity.
 - Improved gesture recognition and responsiveness.
