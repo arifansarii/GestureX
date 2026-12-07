@@ -10,7 +10,7 @@ The project brings together mouse control, media control, presentation navigatio
 
 - **Unified Gesture Control:** Control mouse, media and presentations through a single gesture control system.
 - **Mouse Control:** Move the cursor, perform left and right clicks, and scroll using hand gestures.
-- **Two-Hand Zoom:** Zoom in and out using coordinated movements of both hands.
+- **Two-Hand Zoom:** Zoom in and out using coordinated movements of both hands (Mode 2).
 - **Media Control:** Adjust volume and control media playback through gestures.
 - **Presentation Control:** Navigate slides using hand swipes when a supported presentation window is in the foreground.
 - **Brightness Control:** Adjust screen brightness by moving an open palm closer to or farther from the camera.
@@ -19,7 +19,7 @@ The project brings together mouse control, media control, presentation navigatio
 - **Interactive Dashboard:** Monitor engine status, recognized gestures and activity history.
 - **Database Integration:** Store gesture mappings, settings and system activity logs in MySQL.
 
-## 🖐️ Unified Gesture Controls
+## 🖐️ Unified Gesture Controls (Mode 1)
 
 Unified Mode combines multiple computer interactions into a single gesture-based control system.
 
@@ -37,6 +37,10 @@ Unified Mode combines multiple computer interactions into a single gesture-based
 
 **Note:** Presentation swipe controls activate when a supported presentation window is in the foreground. Cursor movement is temporarily paused during slide navigation.
 
+## 💡 Additional Gesture Controls (Mode 2)
+
+Mode 2 introduces additional gesture-based computer interactions, including two-hand zoom and brightness adjustment.
+
 ### 🤲 Two-Hand Zoom Control
 
 GestureX supports zoom control through coordinated movements of both hands.
@@ -53,9 +57,7 @@ GestureX supports zoom control through coordinated movements of both hands.
 - Bring both hands closer together to zoom out.
 - Zoom levels respond to changes in the distance between both hands.
 
-## 💡 Additional Gesture Controls (Mode 2)
-
-Mode 2 introduces additional gesture-based computer interactions, including brightness adjustment.
+### ☀️ Brightness Control
 
 | Hand Gesture | Action |
 |---|---|
