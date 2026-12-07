@@ -43,6 +43,18 @@ def press(key):
     pyautogui.press(key)
 
 
+def type_char(char, upper=False):
+    """Ek akshar type karta hai (virtual keyboard ke liye). upper=True to Shift ke saath."""
+    if upper:
+        pyautogui.keyDown("shift")
+        try:
+            pyautogui.press(char)
+        finally:
+            pyautogui.keyUp("shift")  # press fail ho tab bhi Shift na atke
+    else:
+        pyautogui.press(char)
+
+
 def zoom(steps):
     """Ctrl + scroll. steps > 0 zoom in, steps < 0 zoom out (1 step = 1 mouse-wheel notch).
 

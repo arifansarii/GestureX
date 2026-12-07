@@ -4,6 +4,7 @@ import time
 from collections import deque
 
 from . import actions
+from .keyboard import KeyboardMode
 from .recognizer import pinch_ratio
 from .unified import UnifiedMode
 
@@ -286,4 +287,5 @@ class PresentationMode:
 
 # UNIFIED = teeno ek saath (naya, default). Purane teeno mode bhi bache hue hain.
 HANDLERS = {"UNIFIED": UnifiedMode, "MOUSE": MouseMode,
-            "MEDIA": MediaMode, "PRESENTATION": PresentationMode}
+            "MEDIA": MediaMode, "PRESENTATION": PresentationMode,
+            "KEYBOARD": KeyboardMode}

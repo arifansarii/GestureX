@@ -8,9 +8,10 @@ from .modes import HANDLERS
 from .recognizer import get_pose
 from .tracker import HandTracker
 
-TITLE = "Nexora - GestureX (1 = unified, 2 = naye features, q = band)"
-# camera window ki keys: 1 = roz ka unified mode, 2 = naye features (brightness...)
-MODE_KEYS = {ord("1"): "UNIFIED", ord("2"): "MEDIA"}
+TITLE = "Nexora - GestureX (1 = unified, 2 = naye features, 3 = keyboard, q = band)"
+# camera window ki keys: 1 = roz ka unified mode, 2 = naye features (brightness...),
+# 3 = virtual keyboard
+MODE_KEYS = {ord("1"): "UNIFIED", ord("2"): "MEDIA", ord("3"): "KEYBOARD"}
 
 
 class Engine:
@@ -100,6 +101,11 @@ class Engine:
         h, w = frame.shape[:2]
         pose = "NO HAND"
 
+        # keyboard pehle draw hota hai, taaki haath ke points uske upar dikhein
+        if self.mode == "KEYBOARD":
+            self._handler.resize(w, h)
+            self._handler.draw(frame)
+
         def to_pixels(landmarks):
             return [(p.x * w, p.y * h) for p in landmarks]
 
@@ -121,6 +127,8 @@ class Engine:
             self._handler.reset_hand()  # haath hata to state reset
         elif self.mode == "MEDIA":
             self._handler.lost()  # thodi der flicker maaf, phir state reset
+        elif self.mode == "KEYBOARD":
+            self._handler.lost()  # haath hata to pointer reset (Shift/Caps bachte hain)
         elif self.mode != "PRESENTATION":
             self._handler = HANDLERS[self.mode]()  # haath hata to state reset
 
