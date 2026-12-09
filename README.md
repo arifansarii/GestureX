@@ -4,7 +4,7 @@
 
 GestureX is a real-time hand gesture-based computer control system that enables touchless interaction with a computer. Built using Python, OpenCV and MediaPipe, it detects hand movements and translates them into computer actions.
 
-The project brings together mouse control, media control, presentation navigation, brightness adjustment, two-hand zoom and virtual keyboard typing in a unified gesture control system. It also features a React-based dashboard for system interaction and a MySQL database for managing gesture mappings, settings and activity logs.
+The project brings together mouse control, media control, presentation navigation, brightness adjustment, two-hand zoom, virtual keyboard typing and interactive 4D visualization in a unified gesture control system. It also features a React-based dashboard for system interaction and a MySQL database for managing gesture mappings, settings and activity logs.
 
 ## ✨ Key Features
 
@@ -15,6 +15,8 @@ The project brings together mouse control, media control, presentation navigatio
 - **Presentation Control:** Navigate slides using hand swipes when a supported presentation window is in the foreground.
 - **Brightness Control:** Adjust screen brightness by moving an open palm closer to or farther from the camera.
 - **Virtual Keyboard:** Type without a physical keyboard using index finger positioning and pinch gestures (Mode 3).
+- **4D Tesseract Visualization:** Interact with a projected 4D hypercube wireframe using directional hand movements (Mode 4).
+- **Directional Rotation:** Control the tesseract's rotation through horizontal and vertical hand movements.
 - **Mode-Based Interaction:** Switch between unified gesture controls and additional gesture-based features.
 - **Real-Time Hand Tracking:** Detect and track hand landmarks using MediaPipe.
 - **Interactive Dashboard:** Monitor engine status, recognized gestures and activity history.
@@ -117,6 +119,47 @@ The keyboard appears directly in the camera window. Users can move their index f
 
 **Note:** Select the desired application and ensure its input field is focused before starting virtual typing.
 
+## 🧊 4D Tesseract Visualization (Mode 4)
+
+GestureX introduces an interactive 4D tesseract visualization using a wireframe projection. Users can control its rotation through real-time hand movements in front of the camera.
+
+A tesseract, also known as a 4D hypercube, is represented using 16 vertices connected by edges. GestureX projects this four-dimensional structure into a three-dimensional space and then onto a two-dimensional screen for visualization.
+
+### Hand Movement Controls
+
+| Hand Movement | Action |
+|---|---|
+| Move Hand Right | Right Rotation |
+| Move Hand Left | Left Rotation |
+| Move Hand Up | Upward Rotation |
+| Move Hand Down | Downward Rotation |
+| Keep Hand Still | Stop Rotation |
+
+### How It Works
+
+- Tracks palm movement using MediaPipe hand landmarks.
+- Calculates hand displacement between consecutive frames.
+- Uses hand movement direction and displacement to control rotation.
+- Selects the dominant movement axis to prevent simultaneous horizontal and vertical rotation.
+- Stops rotation when the hand remains stationary.
+- Resets the movement baseline when the hand is no longer detected.
+
+### Visualization Highlights
+
+- **4D Geometry:** Generates a tesseract using 16 vertices and its connecting edges.
+- **4D Rotation:** Applies rotation matrices across multiple dimensions.
+- **Perspective Projection:** Projects the 4D structure into 3D space and then onto a 2D screen.
+- **Wireframe Rendering:** Displays the projected structure using OpenCV.
+- **Directional Control:** Supports horizontal and vertical hand movements.
+- **Single-Axis Rotation:** Maintains controlled rotation by activating one dominant movement axis at a time.
+- **Touchless Interaction:** Rotate the visualization using hand movements without a mouse or keyboard.
+
+### Activation
+
+Press `4` in the camera window to activate Mode 4.
+
+The visualization is controlled through hand movements and is not available through the dashboard.
+
 ## ⌨️ Camera Window Keyboard Shortcuts
 
 | Key | Action |
@@ -124,6 +167,7 @@ The keyboard appears directly in the camera window. Users can move their index f
 | `1` | Switch to Unified Mode |
 | `2` | Switch to Additional Features Mode |
 | `3` | Switch to Virtual Keyboard Mode |
+| `4` | Switch to 4D Tesseract Visualization Mode |
 | `q` | Exit Gesture Control |
 
 ## 🖥️ Dashboard Features
@@ -145,6 +189,7 @@ The keyboard appears directly in the camera window. Users can move their index f
 - FastAPI
 - OpenCV
 - MediaPipe
+- NumPy
 - PyAutoGUI
 - MySQL
 - Uvicorn
@@ -167,6 +212,7 @@ GestureX/
 │   │   ├── camera.py
 │   │   ├── engine.py
 │   │   ├── keyboard.py
+│   │   ├── model4d.py
 │   │   ├── modes.py
 │   │   ├── recognizer.py
 │   │   ├── tracker.py
