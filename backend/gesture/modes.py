@@ -7,6 +7,8 @@ from . import actions
 from .keyboard import KeyboardMode
 from .recognizer import pinch_ratio
 from .unified import UnifiedMode
+from .keyboard import KeyboardMode
+from .model4d import Model4DMode 
 
 SMOOTHING = 0.3
 PINCH_ON = 0.25
@@ -285,7 +287,6 @@ class PresentationMode:
             self.last_key = key
 
 
-# UNIFIED = teeno ek saath (naya, default). Purane teeno mode bhi bache hue hain.
 HANDLERS = {"UNIFIED": UnifiedMode, "MOUSE": MouseMode,
             "MEDIA": MediaMode, "PRESENTATION": PresentationMode,
-            "KEYBOARD": KeyboardMode}
+            "KEYBOARD": KeyboardMode, "MODEL4D": Model4DMode}
