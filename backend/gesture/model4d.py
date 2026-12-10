@@ -1,15 +1,17 @@
-"""Mode 4: 3D cube / 4D tesseract ka wireframe projection.
+"""Mode 4: ek folder ki image ko 3D mein ghumana (jaise ek photo card space mein spin ho).
 
 Ek haath, palm ko dheere-dheere move karo (rotation sirf movement ki speed se hota hai,
-haath static rehne par cube bhi static rehta hai). Ek frame me sirf ek hi axis rotate
-hota hai (jo bhi direction zyada move hui ho), taaki rotation circle/orbit jaisa na
-lage balki clean seedha ghumav lage:
+haath static rehne par image bhi static rehti hai). Ek frame me sirf ek hi axis rotate
+hota hai (jo bhi direction zyada move hui ho), taaki rotation clean lage:
     Right taraf move   -> right rotation
     Left taraf move    -> left rotation
     Upar taraf move    -> top rotation
     Neeche taraf move  -> bottom rotation
+
+Image IMAGE_DIR folder se uthayi jati hai - pehli mili image file (.jpg/.png/etc,
+naam ke hisaab se sorted) use hoti hai. Folder me jo bhi image daalo, wahi chalegi.
 """
-import math
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -18,40 +20,67 @@ ROT_SENSITIVITY = 14.0   # palm ki movement (0..1 normalized) ko kitna rotation 
 MAX_DELTA = 0.12         # ek frame me itne se zyada movement ignore (jump/teleport na ho)
 DEADZONE = 0.0015        # itne se kam movement = noise, rotation nahi
 
-DIST_3D = 3.0            # 3D -> 2D perspective camera doori
-DIST_4D = 2.2            # 4D -> 3D projection doori (w-axis se)
-SCALE = 140              # fixed pixel scale (zoom filhaal nahi hai)
+DIST_3D = 3.0            # perspective camera doori
+SCALE = 220              # pixel scale (image screen par kitni badi dikhe)
+MAX_DIM = 500            # image itne pixels se badi ho to chhota kar lo (speed ke liye)
 
-# Tesseract (4D hypercube) ke 16 vertices: har coordinate -1 ya +1
-_TESSERACT = np.array([
-    [x, y, z, w]
-    for x in (-1, 1) for y in (-1, 1) for z in (-1, 1) for w in (-1, 1)
-], dtype=float)
-
-# edges: jin do vertices ke beech sirf ek coordinate alag ho, unke beech line
-_EDGES = [(i, j) for i in range(16) for j in range(i + 1, 16)
-          if int(sum(a != b for a, b in zip(_TESSERACT[i], _TESSERACT[j]))) == 1]
+IMAGE_DIR = Path(r"C:\Users\arans\Pictures")
+IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 
 
-def _rotation_4d(axis_a, axis_b, angle):
-    """4x4 rotation matrix: do axes (0=x,1=y,2=z,3=w) ke plane me ghumata hai."""
-    m = np.eye(4)
-    c, s = math.cos(angle), math.sin(angle)
-    m[axis_a, axis_a], m[axis_b, axis_b] = c, c
-    m[axis_a, axis_b], m[axis_b, axis_a] = -s, s
-    return m
+def _find_image():
+    """IMAGE_DIR me pehli image file dhoondta hai (naam ke hisaab se sorted). Na mile to None."""
+    if not IMAGE_DIR.is_dir():
+        return None
+    for path in sorted(IMAGE_DIR.iterdir()):
+        if path.suffix.lower() in IMAGE_EXTS:
+            return path
+    return None
 
 
 class Model4DMode:
     def __init__(self):
         self.angle_y = 0.0     # Y-axis: left-right rotation
         self.angle_x = 0.0     # X-axis: upar-neeche rotation
-        self.angle_w = 0.0     # 4D w-axis: fixed rehta hai
         self.prev_center = None   # pichhle frame ka palm center
         self.stable = "MODEL4D"
+        self.image = None
+        self.corners_3d = None   # image ke 4 corner, flat plane, 3D me
+        self.src_pts = None      # wahi corner, image pixel coordinates me
+        self.error = None
+        self._load_image()
+
+    def _load_image(self):
+        path = _find_image()
+        if path is None:
+            self.error = f"{IMAGE_DIR} me koi image nahi mili"
+            return
+        img = cv2.imread(str(path))
+        if img is None:
+            self.error = f"Image load nahi hui: {path.name}"
+            return
+
+        h, w = img.shape[:2]
+        if max(h, w) > MAX_DIM:
+            factor = MAX_DIM / max(h, w)
+            img = cv2.resize(img, (int(w * factor), int(h * factor)))
+            h, w = img.shape[:2]
+
+        self.image = img
+        hw, hh = (w / h, 1.0) if w >= h else (1.0, h / w)
+        # corner order: top-left, top-right, bottom-right, bottom-left
+        self.corners_3d = np.array([
+            [-hw, -hh, 0.0],
+            [hw, -hh, 0.0],
+            [hw, hh, 0.0],
+            [-hw, hh, 0.0],
+        ])
+        self.src_pts = np.array([
+            [0, 0], [w - 1, 0], [w - 1, h - 1], [0, h - 1],
+        ], dtype=np.float32)
+        self.error = None
 
     def lost(self):
-        """Haath gayab: cube jahan hai wahin ruka rahe, agli baar fresh baseline se shuru."""
         self.prev_center = None
 
     def reset_hand(self):
@@ -67,7 +96,6 @@ class Model4DMode:
         cx, cy = self._palm_center_norm(hand)
 
         if self.prev_center is None:
-            # pehla frame: baseline set karo, abhi rotate mat karo (jump na ho)
             self.prev_center = (cx, cy)
             self.stable = "MODEL4D"
             return
@@ -81,8 +109,6 @@ class Model4DMode:
         if abs(dy) < DEADZONE:
             dy = 0.0
 
-        # sirf dominant axis rotate karo, taaki diagonal movement par
-        # dono axes mix hoke circle/orbit jaisa na ghoome
         if abs(dx) >= abs(dy):
             dy = 0.0
         else:
@@ -98,40 +124,34 @@ class Model4DMode:
         else:
             self.stable = "MODEL4D DOWN" if dy > 0 else "MODEL4D UP"
 
-    def _project(self, w, h):
-        rot = (_rotation_4d(0, 1, self.angle_y)
-               @ _rotation_4d(0, 2, self.angle_x)
-               @ _rotation_4d(0, 3, self.angle_w))
-        pts4 = _TESSERACT @ rot.T
+    def _rotated_screen_corners(self, w, h):
+        cos_y, sin_y = np.cos(self.angle_y), np.sin(self.angle_y)
+        cos_x, sin_x = np.cos(self.angle_x), np.sin(self.angle_x)
 
-        wcol = pts4[:, 3]
-        factor4 = DIST_4D / (DIST_4D - wcol)
-        pts3 = pts4[:, :3] * factor4[:, None]
+        rot_y = np.array([[cos_y, 0, sin_y], [0, 1, 0], [-sin_y, 0, cos_y]])
+        rot_x = np.array([[1, 0, 0], [0, cos_x, -sin_x], [0, sin_x, cos_x]])
 
-        zcol = pts3[:, 2]
-        factor3 = DIST_3D / (DIST_3D - zcol)
-        x2 = pts3[:, 0] * factor3
-        y2 = pts3[:, 1] * factor3
+        pts3 = self.corners_3d @ rot_y.T @ rot_x.T
+        z = pts3[:, 2]
+        factor = DIST_3D / (DIST_3D - z)
+        x2 = pts3[:, 0] * factor
+        y2 = pts3[:, 1] * factor
 
         cx, cy = w // 2, h // 2
-        screen = np.stack([cx + x2 * SCALE, cy + y2 * SCALE], axis=1)
-        depth = zcol + wcol
-        return screen, depth
+        return np.stack([cx + x2 * SCALE, cy + y2 * SCALE], axis=1).astype(np.float32)
 
     def draw(self, frame):
+        if self.image is None:
+            cv2.putText(frame, self.error or "Image nahi mili", (10, 70),
+                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+            return
+
         h, w = frame.shape[:2]
-        screen, depth = self._project(w, h)
+        dst_pts = self._rotated_screen_corners(w, h)
 
-        d_min, d_max = depth.min(), depth.max()
-        spread = max(d_max - d_min, 1e-6)
+        matrix = cv2.getPerspectiveTransform(self.src_pts, dst_pts)
+        warped = cv2.warpPerspective(self.image, matrix, (w, h))
 
-        for i, j in _EDGES:
-            t = 1 - ((depth[i] + depth[j]) / 2 - d_min) / spread
-            t = max(0.0, min(1.0, t))
-            color = (int(80 + 150 * t), int(60 + 100 * (1 - t)), int(255 - 120 * t))
-            p1 = (int(screen[i][0]), int(screen[i][1]))
-            p2 = (int(screen[j][0]), int(screen[j][1]))
-            cv2.line(frame, p1, p2, color, 1, cv2.LINE_AA)
-
-        for x, y in screen:
-            cv2.circle(frame, (int(x), int(y)), 3, (255, 255, 255), -1)
+        mask = np.zeros((h, w), dtype=np.uint8)
+        cv2.fillConvexPoly(mask, dst_pts.astype(np.int32), 255)
+        frame[mask > 0] = warped[mask > 0]

@@ -8,9 +8,8 @@ from .modes import HANDLERS
 from .recognizer import get_pose
 from .tracker import HandTracker
 
-TITLE = "Nexora - GestureX (1 = unified, 2 = naye features, 3 = keyboard, q = band)"
-# camera window ki keys: 1 = roz ka unified mode, 2 = naye features (brightness...),
-# 3 = virtual keyboard
+TITLE = "GestureX (1 = unified, 2 = naye features, 3 = keyboard, 4 = model4d, q = band)"
+
 MODE_KEYS = {ord("1"): "UNIFIED", ord("2"): "MEDIA", ord("3"): "KEYBOARD", ord("4"): "MODEL4D"}
 
 

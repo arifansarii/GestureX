@@ -4,7 +4,7 @@
 
 GestureX is a real-time hand gesture-based computer control system that enables touchless interaction with a computer. Built using Python, OpenCV and MediaPipe, it detects hand movements and translates them into computer actions.
 
-The project brings together mouse control, media control, presentation navigation, brightness adjustment, two-hand zoom, virtual keyboard typing and interactive 4D visualization in a unified gesture control system. It also features a React-based dashboard for system interaction and a MySQL database for managing gesture mappings, settings and activity logs.
+The project brings together mouse control, media control, presentation navigation, brightness adjustment, two-hand zoom, virtual keyboard typing and gesture-controlled 3D perspective image rotation in a unified gesture control system. It also features a React-based dashboard for system interaction and a MySQL database for managing gesture mappings, settings and activity logs.
 
 ## ✨ Key Features
 
@@ -15,9 +15,9 @@ The project brings together mouse control, media control, presentation navigatio
 - **Presentation Control:** Navigate slides using hand swipes when a supported presentation window is in the foreground.
 - **Brightness Control:** Adjust screen brightness by moving an open palm closer to or farther from the camera.
 - **Virtual Keyboard:** Type without a physical keyboard using index finger positioning and pinch gestures (Mode 3).
-- **4D Tesseract Visualization:** Interact with a projected 4D hypercube wireframe using directional hand movements (Mode 4).
-- **Directional Rotation:** Control the tesseract's rotation through horizontal and vertical hand movements.
-- **Mode-Based Interaction:** Switch between unified gesture controls and additional gesture-based features.
+- **3D Perspective Image Rotation:** Rotate a real image in a 3D perspective plane using palm movements (Mode 4).
+- **Directional Rotation:** Control image rotation through horizontal and vertical hand movements.
+- **Automatic Image Loading:** Automatically load an image from a configured local folder.
 - **Real-Time Hand Tracking:** Detect and track hand landmarks using MediaPipe.
 - **Interactive Dashboard:** Monitor engine status, recognized gestures and activity history.
 - **Database Integration:** Store gesture mappings, settings and system activity logs in MySQL.
@@ -119,46 +119,69 @@ The keyboard appears directly in the camera window. Users can move their index f
 
 **Note:** Select the desired application and ensure its input field is focused before starting virtual typing.
 
-## 🧊 4D Tesseract Visualization (Mode 4)
+## 🖼️ 3D Perspective Image Rotation (Mode 4)
 
-GestureX introduces an interactive 4D tesseract visualization using a wireframe projection. Users can control its rotation through real-time hand movements in front of the camera.
+GestureX introduces an interactive image rotation experience that transforms a regular 2D image into a perspective-based 3D rotating plane. Users can control its rotation through real-time palm movements in front of the camera.
 
-A tesseract, also known as a 4D hypercube, is represented using 16 vertices connected by edges. GestureX projects this four-dimensional structure into a three-dimensional space and then onto a two-dimensional screen for visualization.
+Instead of displaying a wireframe model, Mode 4 renders an actual image as a 3D perspective plane. The image is automatically loaded from a configured local folder, allowing users to display their own pictures without modifying the application logic.
 
 ### Hand Movement Controls
 
 | Hand Movement | Action |
 |---|---|
-| Move Hand Right | Right Rotation |
-| Move Hand Left | Left Rotation |
-| Move Hand Up | Upward Rotation |
-| Move Hand Down | Downward Rotation |
-| Keep Hand Still | Stop Rotation |
+| Move Palm Right | Right Rotation |
+| Move Palm Left | Left Rotation |
+| Move Palm Up | Upward Rotation |
+| Move Palm Down | Downward Rotation |
+| Keep Palm Still | Stop Rotation |
 
 ### How It Works
 
 - Tracks palm movement using MediaPipe hand landmarks.
-- Calculates hand displacement between consecutive frames.
-- Uses hand movement direction and displacement to control rotation.
+- Calculates displacement between consecutive frames.
+- Uses hand movement direction and displacement to control image rotation.
 - Selects the dominant movement axis to prevent simultaneous horizontal and vertical rotation.
 - Stops rotation when the hand remains stationary.
 - Resets the movement baseline when the hand is no longer detected.
 
 ### Visualization Highlights
 
-- **4D Geometry:** Generates a tesseract using 16 vertices and its connecting edges.
-- **4D Rotation:** Applies rotation matrices across multiple dimensions.
-- **Perspective Projection:** Projects the 4D structure into 3D space and then onto a 2D screen.
-- **Wireframe Rendering:** Displays the projected structure using OpenCV.
-- **Directional Control:** Supports horizontal and vertical hand movements.
-- **Single-Axis Rotation:** Maintains controlled rotation by activating one dominant movement axis at a time.
-- **Touchless Interaction:** Rotate the visualization using hand movements without a mouse or keyboard.
+- **Real Image Rendering:** Displays an actual image instead of a wireframe model.
+- **3D Perspective Rotation:** Rotates the image plane around horizontal and vertical axes.
+- **Perspective Transformation:** Uses OpenCV `getPerspectiveTransform()` to calculate the transformation matrix.
+- **Image Warping:** Uses `warpPerspective()` to render the rotated image.
+- **Automatic Image Loading:** Scans the configured folder and loads the first supported image alphabetically.
+- **Image Optimization:** Resizes large images to improve rendering performance.
+- **Dominant-Axis Control:** Activates one rotation axis at a time based on the direction of palm movement.
+- **Touchless Interaction:** Controls image rotation using palm movements without a mouse or keyboard.
+
+### Image Configuration
+
+The default image directory is:
+
+`C:\Users\arans\Pictures`
+
+**Supported Image Formats:**
+
+- JPG
+- JPEG
+- PNG
+- BMP
+- WEBP
+
+To use a different folder, update the `IMAGE_DIR` variable in `backend/gesture/model4d.py`.
+
+The application automatically scans the configured folder and selects the first supported image alphabetically.
+
+If no supported image is found, the mode displays an error message.
 
 ### Activation
 
 Press `4` in the camera window to activate Mode 4.
 
-The visualization is controlled through hand movements and is not available through the dashboard.
+Move your palm in different directions to rotate the image. Keep your hand still to stop the rotation.
+
+The feature currently supports rotation only; zoom functionality is not included.
 
 ## ⌨️ Camera Window Keyboard Shortcuts
 
@@ -167,7 +190,7 @@ The visualization is controlled through hand movements and is not available thro
 | `1` | Switch to Unified Mode |
 | `2` | Switch to Additional Features Mode |
 | `3` | Switch to Virtual Keyboard Mode |
-| `4` | Switch to 4D Tesseract Visualization Mode |
+| `4` | Switch to 3D Perspective Image Rotation Mode |
 | `q` | Exit Gesture Control |
 
 ## 🖥️ Dashboard Features
