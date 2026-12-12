@@ -4,7 +4,7 @@
 
 GestureX is a real-time hand gesture-based computer control system that enables touchless interaction with a computer. Built using Python, OpenCV and MediaPipe, it detects hand movements and translates them into computer actions.
 
-The project brings together mouse control, media control, presentation navigation, brightness adjustment, two-hand zoom, virtual keyboard typing and gesture-controlled 3D perspective image rotation in a unified gesture control system. It also features a React-based dashboard for system interaction and a MySQL database for managing gesture mappings, settings and activity logs.
+The project brings together mouse control, media control, presentation navigation, brightness adjustment, two-hand zoom, virtual keyboard typing and gesture-controlled 3D image and model interaction in a unified gesture control system. It also features a React-based dashboard for system interaction and a MySQL database for managing gesture mappings, settings and activity logs.
 
 ## ✨ Key Features
 
@@ -15,9 +15,10 @@ The project brings together mouse control, media control, presentation navigatio
 - **Presentation Control:** Navigate slides using hand swipes when a supported presentation window is in the foreground.
 - **Brightness Control:** Adjust screen brightness by moving an open palm closer to or farther from the camera.
 - **Virtual Keyboard:** Type without a physical keyboard using index finger positioning and pinch gestures (Mode 3).
-- **3D Perspective Image Rotation:** Rotate a real image in a 3D perspective plane using palm movements (Mode 4).
-- **Directional Rotation:** Control image rotation through horizontal and vertical hand movements.
-- **Automatic Image Loading:** Automatically load an image from a configured local folder.
+- **3D Image & Model Viewer:** Display and interact with 3D perspective images and actual `.obj` wireframe models (Mode 4).
+- **Multi-Item Gallery:** Load and navigate between multiple images and 3D models from a single configured folder.
+- **Gesture-Based Gallery Navigation:** Switch between gallery items using index-finger pointing and directional hand swipes.
+- **3D Object Rotation:** Rotate the active image or 3D model using palm movements.
 - **Real-Time Hand Tracking:** Detect and track hand landmarks using MediaPipe.
 - **Interactive Dashboard:** Monitor engine status, recognized gestures and activity history.
 - **Database Integration:** Store gesture mappings, settings and system activity logs in MySQL.
@@ -119,13 +120,41 @@ The keyboard appears directly in the camera window. Users can move their index f
 
 **Note:** Select the desired application and ensure its input field is focused before starting virtual typing.
 
-## 🖼️ 3D Perspective Image Rotation (Mode 4)
+## 🖼️ 3D Model Viewer & Gesture-Controlled Gallery (Mode 4)
 
-GestureX introduces an interactive image rotation experience that transforms a regular 2D image into a perspective-based 3D rotating plane. Users can control its rotation through real-time palm movements in front of the camera.
+GestureX introduces an interactive 3D visualization experience that supports both regular images and actual 3D models.
 
-Instead of displaying a wireframe model, Mode 4 renders an actual image as a 3D perspective plane. The image is automatically loaded from a configured local folder, allowing users to display their own pictures without modifying the application logic.
+Mode 4 transforms regular 2D images into 3D perspective-based rotating planes and renders `.obj` files as actual 3D wireframe models.
 
-### Hand Movement Controls
+Unlike the earlier single-image implementation, the enhanced gallery system automatically scans a configured local folder and loads multiple supported images and 3D models into a unified gallery.
+
+Users can navigate between gallery items using index-finger pointing and directional swipes, while palm movements control the rotation of the currently active item.
+
+### Supported Content
+
+| File Type | Rendering |
+|---|---|
+| JPG | 3D Perspective Image |
+| JPEG | 3D Perspective Image |
+| PNG | 3D Perspective Image |
+| BMP | 3D Perspective Image |
+| WEBP | 3D Perspective Image |
+| OBJ | 3D Wireframe Model |
+
+### 🖐️ Gesture Controls
+
+**Gallery Navigation — ONE Pose**
+
+Raise your index finger to activate the pointing gesture and swipe horizontally to navigate between gallery items.
+
+| Hand Movement | Action |
+|---|---|
+| ONE Pose + Swipe Left | Next Gallery Item |
+| ONE Pose + Swipe Right | Previous Gallery Item |
+
+**3D Rotation — PALM Pose**
+
+Show an open palm and move your hand in different directions to rotate the currently active image or 3D model.
 
 | Hand Movement | Action |
 |---|---|
@@ -135,53 +164,66 @@ Instead of displaying a wireframe model, Mode 4 renders an actual image as a 3D 
 | Move Palm Down | Downward Rotation |
 | Keep Palm Still | Stop Rotation |
 
-### How It Works
+**Important:** Gallery navigation and object rotation use separate gestures. ONE is reserved for gallery switching, while PALM controls object rotation.
 
-- Tracks palm movement using MediaPipe hand landmarks.
-- Calculates displacement between consecutive frames.
-- Uses hand movement direction and displacement to control image rotation.
-- Selects the dominant movement axis to prevent simultaneous horizontal and vertical rotation.
-- Stops rotation when the hand remains stationary.
-- Resets the movement baseline when the hand is no longer detected.
+### 📂 Multi-Item Gallery System
 
-### Visualization Highlights
+- **Automatic Folder Scanning:** Scans the configured `MODEL_DIR` directory for supported images and `.obj` files.
+- **Mixed Gallery:** Loads images and 3D models into a single gallery.
+- **Automatic Item Loading:** Creates a collection of available gallery items without requiring manual file selection.
+- **Dynamic Rendering:** Automatically selects the appropriate rendering method based on the active item's file type.
+- **Gallery Navigation:** Move between available items using ONE-pose directional swipes.
+- **Active Item Indicator:** Displays the current gallery position and filename in the camera window using the format `[current_index/total] filename`.
 
-- **Real Image Rendering:** Displays an actual image instead of a wireframe model.
-- **3D Perspective Rotation:** Rotates the image plane around horizontal and vertical axes.
-- **Perspective Transformation:** Uses OpenCV `getPerspectiveTransform()` to calculate the transformation matrix.
-- **Image Warping:** Uses `warpPerspective()` to render the rotated image.
-- **Automatic Image Loading:** Scans the configured folder and loads the first supported image alphabetically.
-- **Image Optimization:** Resizes large images to improve rendering performance.
-- **Dominant-Axis Control:** Activates one rotation axis at a time based on the direction of palm movement.
-- **Touchless Interaction:** Controls image rotation using palm movements without a mouse or keyboard.
+### 🧊 OBJ 3D Model Rendering
 
-### Image Configuration
+GestureX supports actual 3D geometry through `.obj` model files.
 
-The default image directory is:
+- **OBJ Parsing:** Reads vertex (`v`) and face (`f`) data from OBJ files.
+- **Vertex Processing:** Centers and normalizes model vertices to maintain a consistent unit-size representation.
+- **Wireframe Generation:** Extracts edges from model faces to generate the wireframe structure.
+- **3D Rendering:** Displays actual 3D mesh geometry instead of treating the model as a flat image.
+- **Gesture Interaction:** Rotate the active 3D model through palm movements.
 
-`C:\Users\arans\Pictures`
+### ⚙️ Technical Highlights
 
-**Supported Image Formats:**
+- Uses MediaPipe hand landmarks for real-time gesture detection.
+- Implements a `POINT_MEMORY` grace period of 0.4 seconds to maintain pointing recognition during temporary pose-detection flickering.
+- Improves swipe reliability during fast hand movements.
+- Separates gallery navigation and rotation gestures to prevent interaction conflicts.
+- Uses separate rendering functions for images and 3D models.
+- Maintains gallery position and active filename through an on-screen indicator.
 
-- JPG
-- JPEG
-- PNG
-- BMP
-- WEBP
+### Image & Model Configuration
 
-To use a different folder, update the `IMAGE_DIR` variable in `backend/gesture/model4d.py`.
+Place supported images and `.obj` model files inside the configured `MODEL_DIR` folder.
 
-The application automatically scans the configured folder and selects the first supported image alphabetically.
+To change the folder location, update the `MODEL_DIR` variable in:
 
-If no supported image is found, the mode displays an error message.
+`backend/gesture/model4d.py`
+
+The application automatically scans the folder and loads the available supported files into the gallery.
+
+**Example folder contents:**
+
+```text
+MODEL_DIR/
+│
+├── image1.jpg
+├── image2.png
+├── image3.webp
+├── model1.obj
+├── model2.obj
+└── model3.obj
+```
 
 ### Activation
 
 Press `4` in the camera window to activate Mode 4.
 
-Move your palm in different directions to rotate the image. Keep your hand still to stop the rotation.
-
-The feature currently supports rotation only; zoom functionality is not included.
+- Raise your index finger and swipe left or right to switch gallery items.
+- Show an open palm and move your hand to rotate the active image or 3D model.
+- Check the bottom of the camera window to see the currently active filename and gallery position.
 
 ## ⌨️ Camera Window Keyboard Shortcuts
 
@@ -190,7 +232,7 @@ The feature currently supports rotation only; zoom functionality is not included
 | `1` | Switch to Unified Mode |
 | `2` | Switch to Additional Features Mode |
 | `3` | Switch to Virtual Keyboard Mode |
-| `4` | Switch to 3D Perspective Image Rotation Mode |
+| `4` | Switch to 3D Model Viewer & Gallery Mode |
 | `q` | Exit Gesture Control |
 
 ## 🖥️ Dashboard Features
